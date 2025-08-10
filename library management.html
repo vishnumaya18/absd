@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Library Manager</title>
+    <style>
+        :root {
+            --primary: #0a0a0a;
+            --secondary: #1a1a1a;
+            --accent: #3a7bd5;
+            --text: #ffffff;
+            --text-secondary: #bbbbbb;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--primary);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        
+        header {
+            background-color: var(--secondary);
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo-icon {
+            font-size: 2.2rem;
+        }
+        
+        nav ul {
+            display: flex;
+            gap: 1.5rem;
+            list-style: none;
+        }
+        
+        nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.2s;
+            font-weight: 500;
+        }
+        
+        nav a:hover {
+            color: var(--accent);
+        }
+        
+        .search-bar {
+            display: flex;
+            margin: 2rem auto;
+            max-width: 800px;
+            padding: 0 2rem;
+        }
+        
+        .search-bar input {
+            flex: 1;
+            padding: 0.8rem 1.2rem;
+            border: none;
+            border-radius: 4px 0 0 4px;
+            background-color: var(--secondary);
+            color: var(--text);
+            font-size: 1rem;
+        }
+        
+        .search-bar button {
+            padding: 0.8rem 1.5rem;
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .search-bar button:hover {
+            background-color: #2a6bc4;
+        }
+        
+        .container {
+            padding: 1rem 2rem 3rem;
+        }
+        
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            align-items: center;
+        }
+        
+        .filter-options {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .filter-options select {
+            padding: 0.5rem;
+            background-color: var(--secondary);
+            color: var(--text);
+            border: none;
+            border-radius: 4px;
+        }
+        
+        .add-book-btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-weight: 500;
+        }
+        
+        .add-book-btn:hover {
+            background-color: #2a6bc4;
+        }
+        
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .book-card {
+            background-color: var(--secondary);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+        }
+        
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+        }
+        
+        .book-cover {
+            height: 200px;
+            background-color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        
+        .book-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .book-info {
+            padding: 1.2rem;
+        }
+        
+        .book-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .book-author {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.8rem;
+        }
+        
+        .book-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        
+        .book-status {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .status-available {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: #2ecc71;
+        }
+        
+        .status-checkedout {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+        }
+        
+        .book-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.8rem;
+        }
+        
+        .action-btn {
+            flex: 1;
+            padding: 0.4rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 500;
+            transition: opacity 0.2s;
+        }
+        
+        .action-btn:hover {
+            opacity: 0.9;
+        }
+        
+        .checkout-btn {
+            background-color: var(--accent);
+            color: white;
+        }
+        
+        .details-btn {
+            background-color: #555;
+            color: white;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        
+        .modal.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .modal-content {
+            background-color: var(--secondary);
+            padding: 2rem;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+        
+        .modal-title {
+            margin-bottom: 1.5rem;
+            color: var(--accent);
+        }
+        
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        
+        .form-group input, 
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            background-color: var(--primary);
+            border: 1px solid #333;
+            border-radius: 4px;
+            color: var(--text);
+        }
+        
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        
+        .submit-btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            width: 100%;
+            transition: background-color 0.2s;
+        }
+        
+        .submit-btn:hover {
+            background-color: #2a6bc4;
+        }
+        
+        footer {
+            background-color: var(--secondary);
+            padding: 1.5rem 0;
+            text-align: center;
+            margin-top: 2rem;
+        }
+        
+        .footer-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+        
+        .copyright {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+        
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            nav ul {
+                gap: 1rem;
+            }
+            
+            .books-grid {
+                grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .filter-options {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .action-bar {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+            
+            .books-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-content {
+                width: 95%;
+                padding: 1.5rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <span class="logo-icon"><i class="fas fa-book-open"></i></span>
+            <span>ShadowTome</span>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="#"><i class="fas fa-book"></i> Books</a></li>
+                <li><a href="#"><i class="fas fa-users"></i> Members</a></li>
+                <li><a href="#"><i class="fas fa-chart-line"></i> Reports</a></li>
+            </ul>
+        </nav>
+    </header>
+    
+    <div class="search-bar">
+        <input type="text" placeholder="Search books by title, author, ISBN...">
+        <button><i class="fas fa-search"></i> Search</button>
+    </div>
+    
+    <div class="container">
+        <div class="action-bar">
+            <div class="filter-options">
+                <select>
+                    <option value="all">All Categories</option>
+                    <option value="fiction">Fiction</option>
+                    <option value="non-fiction">Non-Fiction</option>
+                    <option value="science">Science</option>
+                    <option value="history">History</option>
+                </select>
+                <select>
+                    <option value="all">All Status</option>
+                    <option value="available">Available</option>
+                    <option value="checked-out">Checked Out</option>
+                </select>
+            </div>
+            <button class="add-book-btn" id="addBookBtn"><i class="fas fa-plus"></i> Add Book</button>
+        </div>
+        
+        <div class="books-grid">
+            <!-- Book Card 1 -->
+            <div class="book-card">
+                <div class="book-cover">
+                    <img src="https://placehold.co/300x450/1a1a1a/FFFFFF?text=Book+Cover" alt="Futuristic cyberpunk book cover with neon cityscape and holographic elements">
+                    <span class="book-status status-available">Available</span>
+                </div>
+                <div class="book-info">
+                    <h3 class="book-title">Neuromancer</h3>
+                    <p class="book-author">William Gibson</p>
+                    <div class="book-meta">
+                        <span><i class="fas fa-barcode"></i> 9780441569595</span>
+                        <span><i class="fas fa-star"></i> 4.5</span>
+                    </div>
+                    <div class="book-actions">
+                        <button class="action-btn checkout-btn">Check Out</button>
+                        <button class="action-btn details-btn">Details</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Book Card 2 -->
+            <div class="book-card">
+                <div class="book-cover">
+                    <img src="https://placehold.co/300x450/1a1a1a/FFFFFF?text=Book+Cover" alt="Fantasy novel cover featuring dragon and medieval castle under stormy sky">
+                    <span class="book-status status-checkedout">Checked Out</span>
+                </div>
+                <div class="book-info">
+                    <h3 class="book-title">The Name of the Wind</h3>
+                    <p class="book-author">Patrick Rothfuss</p>
+                    <div class="book-meta">
+                        <span><i class="fas fa-barcode"></i> 9780756404079</span>
+                        <span><i class="fas fa-star"></i> 4.8</span>
+                    </div>
+                    <div class="book-actions">
+                        <button class="action-btn checkout-btn">Return</button>
+                        <button class="action-btn details-btn">Details</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Book Card 3 -->
+            <div class="book-card">
+                <div class="book-cover">
+                    <img src="https://placehold.co/300x450/1a1a1a/FFFFFF?text=Book+Cover" alt="Science book cover showing DNA helix with glowing particles in dark background">
+                    <span class="book-status status-available">Available</span>
+                </div>
+                <div class="book-info">
+                    <h3 class="book-title">The Gene: An Intimate History</h3>
+                    <p class="book-author">Siddhartha Mukherjee</p>
+                    <div class="book-meta">
+                        <span><i class="fas fa-barcode"></i> 9781432837816</span>
+                        <span><i class="fas fa-star"></i> 4.6</span>
+                    </div>
+                    <div class="book-actions">
+                        <button class="action-btn checkout-btn">Check Out</button>
+                        <button class="action-btn details-btn">Details</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Book Card 4 -->
+            <div class="book-card">
+                <div class="book-cover">
+                    <img src="https://placehold.co/300x450/1a1a1a/FFFFFF?text=Book+Cover" alt="Historical novel cover showing ancient warrior on battlefield at sunset">
+                    <span class="book-status status-available">Available</span>
+                </div>
+                <div class="book-info">
+                    <h3 class="book-title">Gates of Fire</h3>
+                    <p class="book-author">Steven Pressfield</p>
+                    <div class="book-meta">
+                        <span><i class="fas fa-barcode"></i> 9780553580533</span>
+                        <span><i class="fas fa-star"></i> 4.7</span>
+                    </div>
+                    <div class="book-actions">
+                        <button class="action-btn checkout-btn">Check Out</button>
+                        <button class="action-btn details-btn">Details</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Book Card 5 -->
+            <div class="book-card">
+                <div class="book-cover">
+                    <img src="https://placehold.co/300x450/1a1a1a/FFFFFF?text=Book+Cover" alt="Modern office setting with sleek architectural designs and glass structures">
+                    <span class="book-status status-checkedout">Checked Out</span>
+                </div>
+                <div class="book-info">
+                    <h3 class="book-title">The Lean Startup</h3>
+                    <p class="book-author">Eric Ries</p>
+                    <div class="book-meta">
+                        <span><i class="fas fa-barcode"></i> 9780307887894</span>
+                        <span><i class="fas fa-star"></i> 4.3</span>
+                    </div>
+                    <div class="book-actions">
+                        <button class="action-btn checkout-btn">Return</button>
+                        <button class="action-btn details-btn">Details</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Book Card 6 -->
+            <div class="book-card">
+                <div class="book-cover">
+                    <img src="https://placehold.co/300x450/1a1a1a/FFFFFF?text=Book+Cover" alt="Mystery novel cover with shadowy figure in foggy alleyway">
+                    <span class="book-status status-available">Available</span>
+                </div>
+                <div class="book-info">
+                    <h3 class="book-title">The Girl with the Dragon Tattoo</h3>
+                    <p class="book-author">Stieg Larsson</p>
+                    <div class="book-meta">
+                        <span><i class="fas fa-barcode"></i> 9780307269751</span>
+                        <span><i class="fas fa-star"></i> 4.2</span>
+                    </div>
+                    <div class="book-actions">
+                        <button class="action-btn checkout-btn">Check Out</button>
+                        <button class="action-btn details-btn">Details</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Book Modal -->
+    <div class="modal" id="addBookModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeModal">&times;</span>
+            <h2 class="modal-title">Add New Book</h2>
+            <form id="addBookForm">
+                <div class="form-group">
+                    <label for="bookTitle">Title</label>
+                    <input type="text" id="bookTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="bookAuthor">Author</label>
+                    <input type="text" id="bookAuthor" required>
+                </div>
+                <div class="form-group">
+                    <label for="bookIsbn">ISBN</label>
+                    <input type="text" id="bookIsbn" required>
+                </div>
+                <div class="form-group">
+                    <label for="bookCategory">Category</label>
+                    <select id="bookCategory" required>
+                        <option value="">Select Category</option>
+                        <option value="fiction">Fiction</option>
+                        <option value="non-fiction">Non-Fiction</option>
+                        <option value="science">Science</option>
+                        <option value="history">History</option>
+                        <option value="biography">Biography</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="bookYear">Publication Year</label>
+                    <input type="number" id="bookYear" min="1900" max="2023">
+                </div>
+                <div class="form-group">
+                    <label for="bookPages">Pages</label>
+                    <input type="number" id="bookPages" min="1">
+                </div>
+                <div class="form-group">
+                    <label for="bookDescription">Description</label>
+                    <textarea id="bookDescription"></textarea>
+                </div>
+                <button type="submit" class="submit-btn">Add Book</button>
+            </form>
+        </div>
+    </div>
+    
+    <footer>
+        <div class="footer-content">
+            <div class="footer-links">
+                <a href="#">About Us</a>
+                <a href="#">Contact</a>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+            </div>
+            <p class="copyright">&copy; 2023 ShadowTome Library Management System. All rights reserved.</p>
+        </div>
+    </footer>
+    
+    <script>
+        // Modal functionality
+        const addBookBtn = document.getElementById('addBookBtn');
+        const addBookModal = document.getElementById('addBookModal');
+        const closeModal = document.getElementById('closeModal');
+        const addBookForm = document.getElementById('addBookForm');
+        
+        addBookBtn.addEventListener('click', () => {
+            addBookModal.classList.add('active');
+        });
+        
+        closeModal.addEventListener('click', () => {
+            addBookModal.classList.remove('active');
+        });
+        
+        // Close modal when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target === addBookModal) {
+                addBookModal.classList.remove('active');
+            }
+        });
+        
+        // Form submission
+        addBookForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            // Get form values
+            const title = document.getElementById('bookTitle').value;
+            const author = document.getElementById('bookAuthor').value;
+            const isbn = document.getElementById('bookIsbn').value;
+            const category = document.getElementById('bookCategory').value;
+            
+            // Create new book card (in a real app, this would be saved to database)
+            const booksGrid = document.querySelector('.books-grid');
+            const newBookCard = document.createElement('div');
+            newBookCard.className = 'book-card';
+            newBookCard.innerHTML = `
+                <div class="book-cover">
+                    <img src="https://placehold.co/300x450/1a1a1a/FFFFFF?text=New+Book" alt="${title} book cover featuring ${author}'s latest work">
+                    <span class="book-status status-available">Available</span>
+                </div>
+                <div class="book-info">
+                    <h3 class="book-title">${title}</h3>
+                    <p class="book-author">${author}</p>
+                    <div class="book-meta">
+                        <span><i class="fas fa-barcode"></i> ${isbn}</span>
+                        <span><i class="fas fa-star"></i> New</span>
+                    </div>
+                    <div class="book-actions">
+                        <button class="action-btn checkout-btn">Check Out</button>
+                        <button class="action-btn details-btn">Details</button>
+                    </div>
+                </div>
+            `;
+            
+            booksGrid.prepend(newBookCard);
+            
+            // Reset form and close modal
+            addBookForm.reset();
+            addBookModal.classList.remove('active');
+            
+            // Alert user
+            alert(`"${title}" by ${author} has been added to the library!`);
+        });
+        
+        // Checkout/Return functionality for all book cards
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('checkout-btn')) {
+                const bookCard = e.target.closest('.book-card');
+                const statusBadge = bookCard.querySelector('.book-status');
+                
+                if (statusBadge.classList.contains('status-available')) {
+                    statusBadge.textContent = 'Checked Out';
+                    statusBadge.className = 'book-status status-checkedout';
+                    e.target.textContent = 'Return';
+                } else {
+                    statusBadge.textContent = 'Available';
+                    statusBadge.className = 'book-status status-available';
+                    e.target.textContent = 'Check Out';
+                }
+            }
+        });
+        
+        // Search functionality
+        const searchInput = document.querySelector('.search-bar input');
+        const searchButton = document.querySelector('.search-bar button');
+        
+        searchButton.addEventListener('click', () => {
+            const searchTerm = searchInput.value.toLowerCase();
+            const bookCards = document.querySelectorAll('.book-card');
+            
+            bookCards.forEach(card => {
+                const title = card.querySelector('.book-title').textContent.toLowerCase();
+                const author = card.querySelector('.book-author').textContent.toLowerCase();
+                
+                if (title.includes(searchTerm) || author.includes(searchTerm)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+        
+        // Filter functionality
+        const categoryFilter = document.querySelector('.filter-options select:first-of-type');
+        const statusFilter = document.querySelector('.filter-options select:last-of-type');
+        
+        function applyFilters() {
+            const selectedCategory = categoryFilter.value;
+            const selectedStatus = statusFilter.value;
+            const bookCards = document.querySelectorAll('.book-card');
+            
+            bookCards.forEach(card => {
+                const cardCategory = ''; // In a real app, this would come from data attribute
+                const cardStatus = card.querySelector('.book-status').textContent.toLowerCase().replace(' ', '-');
+                
+                let categoryMatch = selectedCategory === 'all' || cardCategory === selectedCategory;
+                let statusMatch = selectedStatus === 'all' || cardStatus === selectedStatus;
+                
+                if (categoryMatch && statusMatch) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+        
+        categoryFilter.addEventListener('change', applyFilters);
+        statusFilter.addEventListener('change', applyFilters);
+    </script>
+</body>
+</html>
